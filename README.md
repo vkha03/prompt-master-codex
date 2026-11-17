@@ -1,3 +1,59 @@
+# Prompt Master for Codex
+
+Native Codex Agent Skill port of [Prompt Master](https://github.com/nidhinjs/prompt-master) by **Nidhin Joseph Nelson**, based on upstream **1.8.2**. Distributed under the [MIT license](LICENSE); the original copyright and license are preserved.
+
+## Codex
+
+Prompt Master writes prompts for a specific AI tool. It never executes the task in a generated prompt, edits project files, or changes runtime settings. Read-only repo inspection can ground context and scope; unverified paths and commands are labelled `[unverified]`.
+
+### Personal install
+
+Clone this port into a local checkout named `prompt-master`:
+
+```sh
+git clone https://github.com/vkha03/prompt-master-codex.git prompt-master
+cd prompt-master
+```
+
+Copy `SKILL.md`, `references/`, `agents/`, and `LICENSE` into `$HOME/.agents/skills/prompt-master`. Check for an existing skill with the same name before replacing it; duplicate skills are not merged.
+
+**Windows PowerShell**, from this checkout:
+
+```powershell
+$skillDestination = Join-Path $HOME ".agents\skills\prompt-master"
+New-Item -ItemType Directory -Path $skillDestination -Force | Out-Null
+Copy-Item -LiteralPath @("SKILL.md", "references", "agents", "LICENSE") -Destination $skillDestination -Recurse
+```
+
+**macOS / Linux**, from this checkout:
+
+```sh
+mkdir -p "$HOME/.agents/skills/prompt-master"
+cp -R SKILL.md references agents LICENSE "$HOME/.agents/skills/prompt-master/"
+```
+
+### Repository-level install
+
+Copy the same four entries into `.agents/skills/prompt-master` under the target repository root. The destination folder must remain `prompt-master`, even though this GitHub repository is named `prompt-master-codex`.
+
+### Invocation
+
+Invoke explicitly with `$prompt-master`. In Codex CLI or the IDE extension, `/skills` also opens skill selection. This package sets `policy.allow_implicit_invocation: false`; an ordinary coding request containing the word "prompt" must not implicitly select it.
+
+```text
+$prompt-master write a prompt for Claude Code to add pagination to a REST endpoint
+```
+
+```text
+$prompt-master write a prompt for Codex to add pagination to a REST endpoint
+```
+
+Expect one copyable prompt block, the existing 🎯 Target line, and the required notice for agentic targets. Prompt generation must leave project files unchanged. Restart Codex before the manual checks in [CODEX-PORT.md](CODEX-PORT.md); this repository documents validation separately from tests that still need a fresh client session.
+
+Codex prompts use **Template N - Codex Task Brief**; the Claude routes and Template M are preserved. See [CODEX-PORT.md](CODEX-PORT.md) for verified OpenAI sources, check dates, and out-of-scope model claims that were audited without changing their routes.
+
+---
+
 ![](https://i.postimg.cc/kG03s7tk/prompt-banner.png)
 
 <br/>
@@ -8,7 +64,7 @@ A Claude skill that writes the accurate prompts for any AI tool. Zero tokens or 
 
 ---
 
-## 🚀 Installation
+## Claude
 
 ### RECOMMENDED - Claude.ai (browser)
 
@@ -265,7 +321,7 @@ Prompt Master picks the right architecture for every task automatically and rout
 | **ComfyUI** | Node-based image workflows — positive/negative split per checkpoint |
 | **Prompt Decompiler** | Breaking down, adapting, simplifying, or splitting existing prompts |
 | **Current Claude Task Brief** | Complex, multi-step, or agentic tasks on current Claude models |
-| **OpenAI Task Brief** | Complex tasks in ChatGPT, Codex, or the API; GPT-6 guidance alongside GPT-5.6 compatibility |
+| **Codex Task Brief** | Codex tasks with explicit scope, approval boundaries, verification commands, and evidence-based reports |
 
 </details>
 

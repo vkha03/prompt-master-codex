@@ -1,0 +1,5 @@
+interface:
+  display_name: "Prompt Master"
+  short_description: "Write prompts for a specific AI tool."
+policy:
+  allow_implicit_invocation: false

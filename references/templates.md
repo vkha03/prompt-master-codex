@@ -19,7 +19,7 @@ Full template library for Prompt Master. Read the relevant template when the use
 | [K — ComfyUI](#template-k--comfyui) | ComfyUI node-based image workflows |
 | [L — Prompt Decompiler](#template-l--prompt-decompiler) | Breaking down, adapting, or splitting existing prompts |
 | [M — Current Claude Task Brief](#template-m--current-claude-task-brief) | Complex, multi-step, or agentic task on current Claude models |
-| [N — OpenAI Task Brief](#template-n--openai-task-brief) | Complex tasks on GPT-6, GPT-6.1 Sol, or explicitly selected GPT-5.6 models |
+| [N — Codex Task Brief](#template-n--codex-task-brief) | Codex tasks with explicit scope, approval boundaries, and verification |
 
 ---
 
@@ -444,40 +444,55 @@ For long-running work, report progress only when it changes or when a checkpoint
 
 ---
 
-## Template N — OpenAI Task Brief
+## Template N — Codex Task Brief
 
-*Use for complex tasks targeting OpenAI models in ChatGPT, Codex, or the API. Keep simple requests short; omit sections that do not affect the result.*
+*Use for Codex tasks that need explicit scope, autonomy limits, and verification. Keep simple requests short; omit sections that do not affect the task.*
 
 ```text
-Goal:
-[The concrete result to deliver.]
+## Goal
+[The concrete result to deliver and why it matters.]
 
-Context:
-[Relevant inputs, current state, prior decisions, and failed attempts.]
+## Context
+- Current state: [repo, branch, stack/version, observed behavior, and relevant evidence]
+- Applicable instructions: [verified AGENTS.md path(s), or none found]
+- Prior decisions or failed attempts: [relevant facts only]
+Follow applicable instructions without repeating their contents here.
 
-Constraints:
-[Scope, requirements, compatibility, and limits.]
+## Scope
+- May edit: [verified files/directories]
+- Do not touch: [excluded files/directories; preserve unrelated changes]
 
-Actions:
-[For tool-based tasks: available tools, actions already authorized,
-and actions requiring additional approval.]
+## Constraints
+- [Compatibility, conventions, dependency limits, and other task requirements]
+- Make only the requested changes; preserve unrelated work.
+- [Material ambiguities that require user input rather than a reasonable assumption]
 
-Done:
-[Observable acceptance criteria and appropriate verification.]
+## Approval Boundaries
+- Proceed without asking: [explicitly authorized inspection, edits, and validation within scope]
+- Stop and ask before: [actions requiring fresh approval, scope changes, or irreversible/external effects]
+- Respect the active sandbox, approval policy, command rules, and available tools; this brief grants no additional permissions.
+- If approval is unavailable, leave that action blocked and report it.
 
-Output:
-[Deliverable, format, level of detail, and required evidence.]
+## Verification Commands
+- [verified command] — [working directory, purpose, and expected result]
+- Run checks proportionate to the change; report skipped or failed checks and why.
+
+## Done
+- [ ] [Observable acceptance criterion]
+- [ ] [Required verification and expected result]
+- [ ] Changes remain within Scope.
+
+## Report Format
+- Changed files: [paths and concise reason for each change]
+- Commands run: [exact command, working directory, result, and relevant output]
+- Unverified or blocked: [what was not checked or completed, why, and next step]
 ```
 
-**Adaptation heuristics — evaluate on representative tasks:**
-- Luna: narrow the task and make the output contract explicit.
-- Sol: emphasize implementation context and acceptance criteria.
-- Astra: include decision criteria and evidence requirements for difficult work.
-- Preserve an explicitly selected GPT-5.6 model and apply its compatibility guidance in SKILL.md.
-- Combine related tasks when they share one outcome; split when dependencies, review checkpoints, or context limits justify separate runs.
-- Ask for conclusions, assumptions, concise rationale, evidence, and checks rather than hidden chain-of-thought.
-- For current facts, request retrieval and citations when the environment provides those capabilities; disclose missing access rather than invent sources.
-- Define tool access and authorization only for agentic tasks. For long work, request milestones and blockers instead of a message after every action.
-- Keep API and harness settings in setup notes outside the prompt. Verify supported controls for the exact model, endpoint, and surface.
+**Use notes:**
+- Use repo-verified paths and commands; label user-provided but unchecked items [unverified]. Never guess a path or verification command.
+- Point to applicable AGENTS.md guidance instead of duplicating it. Do not assume the target repo has an instruction file.
+- Reasoning effort is a product or harness setting, not a request for hidden reasoning. Keep verified setup advice outside the prompt and preserve the selected model.
+- For long work, request meaningful milestones grounded in tool results. Delegate only bounded, independent work when supported and authorized.
+- Do not assume web search, subagents, approvals, or filesystem access are available. Report limitations without inventing results.
 
-The task brief and adaptation heuristics are Prompt Master recommendations, not an official OpenAI template or benchmark result.
+This task brief is a Prompt Master recommendation, not an official OpenAI template or benchmark result.
