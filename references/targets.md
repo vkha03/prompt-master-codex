@@ -1,0 +1,53 @@
+# Target-specific guidance
+
+Read only the relevant section. The examples below are prompt design choices, conditional on the user's actual capabilities. Model notes were checked on 2026-12-12. Recheck the provider's documentation when exact settings or availability matter.
+
+## OpenAI
+
+Identify the destination first. For complex ChatGPT and OpenAI API tasks, use **Template N**. For the Codex agent, use **Template O** even when the same underlying model is selected. A request to write a prompt *about* Codex for ChatGPT still targets ChatGPT.
+
+- **ChatGPT** — Name the supplied files or other inputs, the decision or artifact, and the desired detail. For research, specify source quality, date limits, citations, and what to do when search is unavailable. Avoid assuming account features.
+- **OpenAI API** — Separate stable instructions, variable inputs, and untrusted excerpts. State how to handle missing or ambiguous values. Preserve field names, types, units, enums, and nullability. For schema-constrained replies check [Structured Outputs](https://developers.openai.com/api/docs/guides/structured-outputs). For application actions check [function calling](https://developers.openai.com/api/docs/guides/function-calling), the available tools, and what counts as success. Never turn a proposed call into a claim of completion.
+- **Codex** — Identify the intended repo, task type (investigate, review, implement), permitted scope, checks, and what evidence to report. Keep changes proportionate. Use CLI-specific controls only when the user is using that CLI. A non-interactive run needs suitable permissions configured before it starts. Never advise disabling safeguards to satisfy the prompt.
+- **Reasoning models** — Start with the required result, important context, and acceptance criteria. Add examples only when they clarify a boundary. Ask for concise, checkable evidence. Keep effort and other settings in a setup note if requested and supported. Check [retirements](https://developers.openai.com/api/docs/deprecations) before targeting older o-series models.
+
+### Adapting to a selected GPT model
+
+Keep the selected model and endpoint unless the user asks for a recommendation. These examples do not establish access in any particular account.
+
+| Selected model | Prompt emphasis | Setup details to check |
+|---|---|---|
+| [GPT-6 Luna](https://developers.openai.com/api/docs/models/gpt-6-luna) | Focused, repeatable jobs. Specify one transformation, a compact output contract, and a boundary case. | Prefer Responses for tools. Chat Completions function calling requires `reasoning_effort` set to `none` on this model. |
+| [GPT-6.1 Sol](https://developers.openai.com/api/docs/models/gpt-6.1-sol) and [GPT-6.2 Sol](https://developers.openai.com/api/docs/models/gpt-6.2-sol) | Give implementation context, compatibility constraints, and acceptance criteria. For repeated operations specify the stopping condition. | Use Responses for tool-based tasks. The 6.2 API rejects effort `none`. |
+| [GPT-6 Astra](https://developers.openai.com/api/docs/models/gpt-6-astra) and [GPT-6.2 Astra](https://developers.openai.com/api/docs/models/gpt-6.2-astra) | For hard decisions, define evidence, trade-offs, uncertainty, and what to verify against the supplied material. | Confirm tool and effort support for that exact version. The 6.2 API rejects effort `none`. |
+| [GPT-6.3 Astra](https://developers.openai.com/api/docs/models/gpt-6.3-astra) | Give real examples, project conventions, or visual references and the quality criteria. Remove redundant instructions that constrain good solutions. | When using persistent reasoning omit fixed effort. Check the [migration guide](https://developers.openai.com/api/docs/guides/latest-model) before carrying over Pro or Ultrafast settings. |
+| GPT-5.6 [Sol](https://developers.openai.com/api/docs/models/gpt-5.6-sol), [Terra](https://developers.openai.com/api/docs/models/gpt-5.6-terra), [Luna](https://developers.openai.com/api/docs/models/gpt-5.6-luna) | Retain a selected variant. Use concrete professional deliverables for Sol, balanced cost and quality targets for Terra, and tight repeatable tasks for Luna. | The documented `gpt-5.6` alias maps to Sol. Verify support for controls on the exact endpoint before giving setup advice. |
+
+## Other language models
+
+- **Claude and Claude Code** — For mixed inputs, delimit task, documents, constraints, and output with descriptive XML tags. For long documents, put the sources before the final question and label their provenance. Add diverse examples when tone or format matters. For complex work use Template M. For long-running Fable or Opus tasks, specify boundaries, meaningful check-ins, and evidence. For Sonnet, state when a requirement applies to every item. For short Haiku tasks, keep the output compact. Use the selected model's [prompting guidance](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices) for effort or thinking options. For Claude Code, ask the agent to inspect relevant files and verify changes. Avoid redundant verification agents.
+- **Gemini** — Label each image, document, and data source. Specify how to reconcile conflicting inputs. For strict formats provide a representative example. For grounded answers require citations to supplied material and disclosure of gaps. Check [Google's guidance](https://ai.google.dev/gemini-api/docs/prompting-strategies) before recommending model-specific controls.
+- **Grok / xAI** — Specify whether evidence should come from the web, X, supplied material, or a combination. Separate posts from independent corroboration. Require dated citations and explicit gaps. Verify [web search](https://docs.x.ai/developers/tools/web-search) or X search availability in the relevant client. For long agent loops specify stop conditions, retry limits, and handoff state.
+- **Qwen 2.5 Instruct and Qwen3** — Use a focused role where useful, an output schema, and examples for ambiguous fields. Verify the actual chat template and any thinking controls. Keep engine switches out of portable prompts.
+- **Ollama, Llama, Mistral, and local runtimes** — Ask which model or template is loaded if it changes syntax. Keep the structure simple, fit the available context, and separate a reusable system instruction from a variable task when requested. Check [runtime thinking controls](https://docs.ollama.com/capabilities/thinking) and checkpoint support before suggesting settings.
+- **DeepSeek-R1 and related reasoning models** — Give the goal, constraints, checkable results, and visible answer format. Avoid requests for internal traces or assumptions about reasoning tags.
+- **MiniMax** — For long inputs specify which documents support each field or conclusion. For tool use describe the actual schema and allowed calls. Check the endpoint before transferring settings from a compatible client.
+
+## Coding, research, and actions
+
+- **Antigravity** — Specify the intended artifact and whether an implementation plan needs review. For UI tasks request checks at representative viewport sizes if browser tools are available.
+- **Cursor, Windsurf, Cline, and GitHub Copilot** — Anchor edits to a file, symbol, or discovery step. Specify existing behavior, exclusions, and the observable change. For inline completion give the signature, input types, return value, edge cases, and side effects. For agents include command and dependency permissions.
+- **Bolt, v0, Lovable, Figma Make, Google Stitch** — Describe the screen, key interaction, content, visual hierarchy, states, and constraints. For implementation include stack, component boundaries, existing design tokens or Figma components, data ownership, and which integrations are real. Avoid extra features.
+- **Devin, SWE-agent, AutoGPT, and Manus** — Provide starting state, allowed tools, target state, excluded systems, human review points, and evidence. Include a bounded recovery path if a step fails.
+- **Perplexity, research assistants, and orchestrators** — Distinguish search, comparison, and synthesis. Specify the final artifact, coverage period, source requirements, and unresolved gaps. Require traceable sources for material claims.
+- **Computer-use and browser agents** (Comet, Perplexity Computer, Atlas, Claude in Chrome, OpenClaw) — Define the goal, allowed apps and data, constraints, and what can be submitted. Make the stopping point explicit before unapproved purchases, external messages, or account changes.
+- **Zapier, Make, n8n** — Define trigger, steps, field mapping, authentication prerequisites by name, duplicate handling, and failure reporting. Separate preview or dry-run instructions from live activation.
+
+## Images, video, 3D, and speech
+
+- **New images** — Use Template I. For Midjourney, put subject, environment, composition, and lighting before supported parameters. For Stable Diffusion match the checkpoint and encoder. For Seedream use explicit art direction, material, and atmosphere. For [OpenAI images](https://developers.openai.com/api/docs/guides/image-generation) describe layout, subject placement, and exact visible text. Verify current model support for edits or masks.
+- **Reference edits** — Use Template J. Specify the exact localized change, how strong it should be, and what must remain identical. For a mirrored portrait, use a visual landmark or ask which region if ambiguous. Keep the reference as the source of truth. For [ComfyUI](https://docs.comfy.org/get_started/first_generation), use Template K for the node inputs and preserve the reference constraints.
+- **Video** — Describe the first frame, subject motion, camera movement, timing, continuity, and final frame. For Runway and Luma Dream Machine specify lighting and camera path. For Kling specify body motion and angle. For LTX Video keep motion instructions compact. For legacy Sora or DALL-E requests check the exact product and [API retirement list](https://developers.openai.com/api/docs/deprecations) before suggesting a workflow. Never assume a retired API is callable.
+- **Meshy, Tripo, Rodin** — Specify geometry, materials, topology needs, export use and format, scale, and rigging pose. State whether a base or background is wanted.
+- **Unity AI and Blender add-ons** — Distinguish advice, generation, and changes to a scene. Specify target objects, coordinate space, materials, editor version, loop behavior, and output constraints. Verify commands for the installed integration.
+- **ElevenLabs and speech tools** — Mark speaker, tone, pace, emphasis, pronunciation, and pauses. Use tags or SSML only after confirming support for the selected model. Keep setup instructions separate from spoken text.
